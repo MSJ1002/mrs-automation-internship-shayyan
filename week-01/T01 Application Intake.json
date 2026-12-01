@@ -1,0 +1,433 @@
+{
+  "name": "T01 Application Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw",
+          "mode": "list",
+          "cachedResultName": "MRS Internship Application (Test) Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1475642298,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw/edit#gid=1475642298"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        -96
+      ],
+      "id": "b0e8f7f2-6e3b-4bc2-a383-b59b92937a33",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "bIN8WDwBYP0VP9Lr",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b9e454f6-653e-499e-8f17-c7a5f27b7f72",
+              "name": "=email",
+              "value": "={{ $json['  Email  '].toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "4d670b85-a1e9-43f4-85a5-91d984215f36",
+              "name": "=firstName",
+              "value": "={{ $json['  Full Name  '].trim().split(' ')[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -352,
+        -96
+      ],
+      "id": "4d0b2607-f576-4190-a43a-eb2608b4686e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7b751b8c-0232-486d-9ed3-4c8ee2a7674b",
+              "leftValue": "={{ $json['  Email  '] }}",
+              "rightValue": "=^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -192,
+        -96
+      ],
+      "id": "6a0876b6-22bf-467a-9fc9-72ddf1cdc27a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['  Email  '] }}",
+        "subject": "=We received your application, {{ $json.firstName }}",
+        "emailType": "text",
+        "message": "Thank you for applying to MRS. We will contact you soon.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        -192
+      ],
+      "id": "67bcca98-80b0-4dea-bb96-4dc908fb0d0e",
+      "name": "Send a message",
+      "webhookId": "da1d7a35-4edc-4c8f-93f9-784fb9ad2856",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vyaaPDV4EXtJtkKC",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw",
+          "mode": "list",
+          "cachedResultName": "MRS Internship Application (Test) Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1475642298,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw/edit#gid=1475642298"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Invalid email",
+            "  Email  ": "={{ $json['  Email  '] }}"
+          },
+          "matchingColumns": [
+            "  Email  "
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Full Name  ",
+              "displayName": "  Full Name  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Email  ",
+              "displayName": "  Email  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "  City  ",
+              "displayName": "  City  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Why do you want to join  ",
+              "displayName": "  Why do you want to join  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        16,
+        32
+      ],
+      "id": "042c052a-14bf-4404-86f4-393bc185bb86",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bGAB0ShPaxS0yKtm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw",
+          "mode": "list",
+          "cachedResultName": "MRS Internship Application (Test) Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1475642298,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/170dqzuBbfxXoZwwNmjvOjoaFIRgX8xkVnH5PEkG3biw/edit#gid=1475642298"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Confirmed",
+            "  Email  ": "={{ $('Edit Fields').item.json['  Email  '] }}"
+          },
+          "matchingColumns": [
+            "  Email  "
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "  Full Name  ",
+              "displayName": "  Full Name  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Email  ",
+              "displayName": "  Email  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "  City  ",
+              "displayName": "  City  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "  Why do you want to join  ",
+              "displayName": "  Why do you want to join  ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        -240
+      ],
+      "id": "590d91cd-b110-4564-bd58-c698fb01f53c",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bGAB0ShPaxS0yKtm",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c8f47294-d850-47da-a5d3-b0c1db7b9a32",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "184d74c9a6552c7f48551f6972290d5599b8c62cc7eb73adb0d394b15ee12636"
+  },
+  "nodeGroups": [],
+  "id": "f6c6KnbDeMaAA0AH",
+  "tags": []
+}
